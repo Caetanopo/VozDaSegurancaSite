@@ -59,6 +59,7 @@ const ptBR = {
       light: 'Iluminação',
       screen: 'Tela de transmissão',
       audio: 'Acústica tratada',
+      control: 'Mesa de controle',
     },
     steps: [
       {
@@ -84,7 +85,7 @@ const ptBR = {
       {
         tag: 'Iluminação',
         title: 'Luz de cinema em cada enquadramento',
-        text: 'Softboxes e painéis de LED criam uma imagem bonita e uniforme, do primeiro ao último minuto de gravação.',
+        text: 'Painéis de LED no teto e spots direcionáveis criam uma imagem bonita e uniforme, do primeiro ao último minuto de gravação.',
       },
       {
         tag: 'Ao vivo',
@@ -214,6 +215,7 @@ const ptBRMore = {
     email: 'E-mail',
     address: 'Endereço',
     map: 'Abrir no mapa',
+    route: 'Traçar rota até o estúdio',
     priceNote: 'Todos os valores sob consulta.',
   },
   footer: {
@@ -277,6 +279,7 @@ const es: typeof ptBR = {
       light: 'Iluminación',
       screen: 'Pantalla de transmisión',
       audio: 'Acústica tratada',
+      control: 'Mesa de control',
     },
     steps: [
       {
@@ -302,7 +305,7 @@ const es: typeof ptBR = {
       {
         tag: 'Iluminación',
         title: 'Luz de cine en cada encuadre',
-        text: 'Softboxes y paneles LED crean una imagen bella y uniforme, del primer al último minuto de grabación.',
+        text: 'Paneles LED en el techo y focos orientables crean una imagen bella y uniforme, del primer al último minuto de grabación.',
       },
       {
         tag: 'En vivo',
@@ -364,6 +367,7 @@ const en: typeof ptBR = {
       light: 'Lighting',
       screen: 'Broadcast screen',
       audio: 'Acoustic treatment',
+      control: 'Control desk',
     },
     steps: [
       {
@@ -389,7 +393,7 @@ const en: typeof ptBR = {
       {
         tag: 'Lighting',
         title: 'Cinema lighting in every shot',
-        text: 'Softboxes and LED panels create a beautiful, even image from the first to the last minute of recording.',
+        text: 'Ceiling LED panels and adjustable spotlights create a beautiful, even image from the first to the last minute of recording.',
       },
       {
         tag: 'Live',
@@ -519,6 +523,7 @@ const esMore: typeof ptBRMore = {
     email: 'Correo',
     address: 'Dirección',
     map: 'Abrir en el mapa',
+    route: 'Cómo llegar al estudio',
     priceNote: 'Todos los precios a consultar.',
   },
   footer: {
@@ -648,6 +653,7 @@ const enMore: typeof ptBRMore = {
     email: 'Email',
     address: 'Address',
     map: 'Open in maps',
+    route: 'Get directions to the studio',
     priceNote: 'All prices on request.',
   },
   footer: {

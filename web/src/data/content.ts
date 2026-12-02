@@ -39,11 +39,13 @@ import zibetti from '../assets/apresentadores/zibetti.png';
 import damini from '../assets/apresentadores/damini.png';
 
 import g1 from '../assets/img/galeria/01-frente.jpg';
-import g2 from '../assets/img/galeria/02-prateleiras.jpg';
-import g3 from '../assets/img/galeria/03-diagonal.jpg';
-import g4 from '../assets/img/galeria/04-mesa-tv.jpg';
-import g5 from '../assets/img/galeria/05-microfones.jpg';
-import g6 from '../assets/img/galeria/06-cenario.jpg';
+import g2 from '../assets/img/galeria/02-diagonal.jpg';
+import g3 from '../assets/img/galeria/03-camera-ptz.jpg';
+import g4 from '../assets/img/galeria/04-mesa-de-controle.jpg';
+import g5 from '../assets/img/galeria/05-bancada.jpg';
+import g6 from '../assets/img/galeria/06-cameras.jpg';
+import g7 from '../assets/img/galeria/07-tecnica.jpg';
+import g8 from '../assets/img/galeria/08-recepcao.jpg';
 
 export interface Brand {
   name: string;
@@ -131,4 +133,4 @@ export const team: Member[] = [
 ];
 
 // Galeria "O estúdio por dentro" — para trocar/adicionar fotos, coloque em src/assets/img/galeria
-export const gallery: ImageMetadata[] = [g1, g2, g3, g4, g5, g6];
+export const gallery: ImageMetadata[] = [g1, g2, g3, g4, g5, g6, g7, g8];

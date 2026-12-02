@@ -96,10 +96,10 @@ interface Stop {
 
 const STOPS: Stop[] = [
   { pos: [5.4, 7.4, 7.6], target: [0, 0.4, -0.3], far: 1.68, state: S(1, 1, 1, 0, 0.25, 0, 0.7, 0) },
-  { pos: [2.05, 2.2, 2.75], target: [-0.15, 0.78, -0.9], far: 1.22, state: S(0.35, 0.35, 0, 0, 0, 0, 0.8, 0) },
+  { pos: [1.85, 2.5, 1.55], target: [-0.2, 0.78, -1.05], far: 1.22, state: S(0.35, 0.35, 0, 0, 0, 0, 0.8, 0) },
   { pos: [0.95, 1.95, 4.4], target: [0, 1.0, -1.1], far: 1.25, state: S(0.3, 0.35, 0, 1, 1, 0, 0.75, 0) },
-  { pos: [-0.4, 1.42, 0.85], target: [0.66, 1.08, -0.15], far: 1.15, state: S(0.3, 0.3, 0, 1, 0.2, 1, 0.65, 0) },
-  { pos: [3.0, 2.5, 5.2], target: [0.0, 1.3, 1.0], far: 1.25, state: S(0.4, 0.45, 0, 0.55, 0, 0, 1.12, 0) },
+  { pos: [-0.4, 1.42, 0.45], target: [0.66, 1.08, -0.55], far: 1.15, state: S(0.3, 0.3, 0, 1, 0.2, 1, 0.65, 0) },
+  { pos: [0.95, 1.35, 1.75], target: [-0.2, 2.0, -1.5], far: 1.25, state: S(0.4, 0.45, 0, 0.55, 0, 0, 1.12, 0) },
   { pos: [2.6, 3.9, 6.6], target: [0, 1.55, -2.0], far: 1.4, state: S(0.7, 0.8, 0, 1, 0.45, 0.25, 0.85, 1) },
 ];
 
@@ -244,9 +244,10 @@ function screenTexture(logo: HTMLImageElement | null) {
 function panelTexture(logo: HTMLImageElement | null) {
   return canvasTexture(256, 1024, (c) => {
     const g = c.createLinearGradient(0, 0, 256, 0);
-    g.addColorStop(0, '#7d838c');
-    g.addColorStop(0.5, '#a3a9b1');
-    g.addColorStop(1, '#7a8089');
+    // chapa grafite com o logo, como os painéis do estúdio
+    g.addColorStop(0, '#2b2e33');
+    g.addColorStop(0.5, '#41454c');
+    g.addColorStop(1, '#2a2d32');
     c.fillStyle = g;
     c.fillRect(0, 0, 256, 1024);
     if (logo) for (let i = 0; i < 4; i++) c.drawImage(logo, 48, 60 + i * 240, 160, 160);
@@ -381,7 +382,7 @@ export function initStudio(root: HTMLElement) {
     metal: new THREE.MeshStandardMaterial({ color: '#2a2e35', roughness: 0.35, metalness: 0.8 }),
     wall: new THREE.MeshStandardMaterial({ color: '#86acd0', roughness: 0.92 }),
     foam: new THREE.MeshStandardMaterial({ map: foamTexture(), roughness: 1 }),
-    curtain: new THREE.MeshStandardMaterial({ color: '#cdb795', roughness: 0.95 }),
+    curtain: new THREE.MeshStandardMaterial({ color: '#b49b7e', roughness: 0.95 }),
     carpet: new THREE.MeshStandardMaterial({ map: carpetTexture(), roughness: 1 }),
     woodTop: new THREE.MeshStandardMaterial({ map: woodTexture(), roughness: 0.42, metalness: 0.02 }),
     woodSide: new THREE.MeshStandardMaterial({ color: '#9a6434', roughness: 0.6 }),
@@ -416,11 +417,11 @@ export function initStudio(root: HTMLElement) {
   room.add(floor);
 
   const contact = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.9, 4.2),
+    new THREE.PlaneGeometry(1.9, 3.2),
     new THREE.MeshBasicMaterial({ map: shadowTexture(), transparent: true, depthWrite: false, opacity: 0.7 }),
   );
   contact.rotation.x = -Math.PI / 2;
-  contact.position.set(0, 0.004, -0.7);
+  contact.position.set(0, 0.004, -1.0);
   room.add(contact);
 
   // contorno dourado (gêmeo digital)
@@ -460,6 +461,75 @@ export function initStudio(root: HTMLElement) {
   backWall.receiveShadow = true;
   room.add(backWall);
 
+  // Teto claro (só visível por baixo: nas vistas de cima a sala continua aberta)
+  const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(W, L), new THREE.MeshStandardMaterial({ color: '#e4e0d8', emissive: '#6d6a64', roughness: 0.92 }));
+  ceiling.rotation.x = Math.PI / 2;
+  ceiling.position.y = H;
+  room.add(ceiling);
+
+  // Prateleiras iluminadas (fundo vermelho aceso, miniaturas de viaturas e brasões), como no estúdio real
+  const shelfRedMat = new THREE.MeshStandardMaterial({ color: '#3a0603', emissive: new THREE.Color('#ff3214'), emissiveIntensity: 1.25, roughness: 0.85 });
+  const plankMat = new THREE.MeshStandardMaterial({ color: '#c99a62', roughness: 0.6 });
+  const toyMats = ['#f3f3f1', '#f2c318', '#16181d', '#d8282a', '#2f6fd6', '#2f8a3c'].map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.38, metalness: 0.25 }));
+  const toy = (i: number) => toyMats[i % toyMats.length];
+  type Frame = [z: number, y: number, w: number, h: number, kind: 'cars' | 'badges'];
+  const SHELVES: Frame[] = [
+    [-2.05, 2.0, 0.26, 0.3, 'badges'],
+    [-1.68, 2.0, 0.3, 0.3, 'badges'],
+    [-1.2, 2.0, 0.42, 0.32, 'badges'],
+    [-2.0, 1.55, 0.4, 0.3, 'cars'],
+    [-1.47, 1.55, 0.44, 0.3, 'badges'],
+    [-0.93, 1.55, 0.42, 0.3, 'cars'],
+    [-1.47, 1.08, 1.5, 0.3, 'cars'],
+  ];
+  function makeShelf(side: number, [z, y, w, h, kind]: Frame, seed: number) {
+    const g = new THREE.Group();
+    g.position.set(side * (W / 2 - 0.004), y, z);
+    g.rotation.y = -side * (Math.PI / 2); // +z local = para dentro da sala
+    const back = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.02, h - 0.02), shelfRedMat);
+    back.position.z = 0.012;
+    g.add(back);
+    for (const sy of [-1, 1]) {
+      const bar = box(w, 0.018, 0.12, M.black);
+      bar.position.set(0, (sy * (h - 0.018)) / 2, 0.06);
+      g.add(bar);
+    }
+    for (const sx of [-1, 1]) {
+      const bar = box(0.018, h, 0.12, M.black);
+      bar.position.set((sx * (w - 0.018)) / 2, 0, 0.06);
+      g.add(bar);
+    }
+    const plank = box(w + 0.04, 0.024, 0.14, plankMat);
+    plank.position.set(0, -h / 2 + 0.03, 0.07);
+    g.add(plank);
+    const floorY = -h / 2 + 0.042;
+    if (kind === 'cars') {
+      const count = Math.max(1, Math.floor((w - 0.06) / 0.17));
+      for (let i = 0; i < count; i++) {
+        const x = -w / 2 + 0.03 + (i + 0.5) * ((w - 0.06) / count);
+        const m = toy(seed + i * 2);
+        const body = box(0.13, 0.04, 0.06, m);
+        body.position.set(x, floorY + 0.022, 0.07);
+        g.add(body);
+        const cab = box(0.06, 0.03, 0.054, m);
+        cab.position.set(x - 0.015, floorY + 0.055, 0.07);
+        g.add(cab);
+      }
+    } else {
+      const count = w > 0.35 ? 2 : 1;
+      for (let i = 0; i < count; i++) {
+        const x = count === 1 ? 0 : (i - 0.5) * (w * 0.45);
+        const shield = box(0.1, 0.15, 0.02, toy(seed + i + 1));
+        shield.position.set(x, floorY + 0.09, 0.07);
+        g.add(shield);
+        const base = box(0.07, 0.025, 0.05, M.black);
+        base.position.set(x, floorY + 0.012, 0.07);
+        g.add(base);
+      }
+    }
+    room.add(g);
+  }
+
   const curtains: THREE.Mesh[] = [];
   for (const side of [-1, 1]) {
     const wall = new THREE.Mesh(new THREE.PlaneGeometry(L, H), M.foam);
@@ -472,18 +542,19 @@ export function initStudio(root: HTMLElement) {
     stub.rotation.y = Math.PI;
     room.add(stub);
 
-    // cortinas com dobras
-    const cg = new THREE.PlaneGeometry(5.25, 2.32, 180, 1);
+    SHELVES.forEach((f, i) => makeShelf(side, side < 0 ? [f[0] + 0.12, f[1], f[2], f[3], f[4]] : f, i * 3 + (side < 0 ? 1 : 0)));
+
+    // cortina recolhida separando o estúdio da área técnica
+    const cg = new THREE.PlaneGeometry(0.62, 2.36, 48, 1);
     const p = cg.attributes.position as THREE.BufferAttribute;
     for (let i = 0; i < p.count; i++) {
       const u = p.getX(i);
-      p.setZ(i, 0.045 * Math.sin(u * 15) + 0.018 * Math.sin(u * 37 + 1.3) + 0.01 * Math.sin(u * 71));
+      p.setZ(i, 0.05 * Math.sin(u * 46) + 0.015 * Math.sin(u * 97 + 1.3));
     }
     cg.computeVertexNormals();
     const curtain = new THREE.Mesh(cg, M.curtain);
-    curtain.position.set(side * (W / 2 - 0.15), 1.33, 0.42);
+    curtain.position.set(side * (W / 2 - 0.12), 1.3, 0.55);
     curtain.rotation.y = -side * (Math.PI / 2);
-    curtain.receiveShadow = true;
     curtain.userData.side = side;
     curtain.userData.keep = true;
     curtains.push(curtain);
@@ -504,7 +575,7 @@ export function initStudio(root: HTMLElement) {
     }
 
     // painéis com o logo, perto da parede do fundo
-    const panelMats = Array.from({ length: 6 }, () => new THREE.MeshStandardMaterial({ color: '#8d939b', roughness: 0.5, metalness: 0.4 }));
+    const panelMats = Array.from({ length: 6 }, () => new THREE.MeshStandardMaterial({ color: '#3a3e45', roughness: 0.5, metalness: 0.4 }));
     const panel = new THREE.Mesh(new THREE.BoxGeometry(0.03, 2.25, 0.56), panelMats);
     panel.position.set(side * (W / 2 - 0.05), 1.14, BACK + 0.55);
     panel.userData.faceIndex = side < 0 ? 0 : 1;
@@ -512,6 +583,15 @@ export function initStudio(root: HTMLElement) {
     panel.name = 'vs-panel';
     room.add(panel);
   }
+
+  // ar-condicionado na área técnica
+  const acMat = new THREE.MeshStandardMaterial({ color: '#eceff1', roughness: 0.45 });
+  const ac = box(0.2, 0.28, 0.86, acMat);
+  ac.position.set(-W / 2 + 0.105, 2.28, 2.35);
+  room.add(ac);
+  const acVent = box(0.012, 0.03, 0.78, M.black);
+  acVent.position.set(-W / 2 + 0.21, 2.18, 2.35);
+  room.add(acVent);
 
   // ---------------------------------------------------------------- TV
   const tvGroup = new THREE.Group();
@@ -529,8 +609,8 @@ export function initStudio(root: HTMLElement) {
   tvGroup.userData.keep = true;
 
   // ---------------------------------------------------------------- mesa
-  const TABLE_LEN = 3.3;
-  const TABLE_Z = 0.95; // ponta da frente
+  const TABLE_LEN = 2.5; // mesa para 4
+  const TABLE_Z = 0.25; // ponta da frente (a frente da sala é a área técnica)
   const TOP_Y = 0.72;
   const shape = new THREE.Shape();
   const half = 0.5;
@@ -554,7 +634,7 @@ export function initStudio(root: HTMLElement) {
   room.add(table);
   const TOP = TOP_Y + 0.063;
 
-  for (const z of [0.55, -0.7, -1.95]) {
+  for (const z of [TABLE_Z - 0.35, TABLE_Z - TABLE_LEN + 0.35]) {
     const leg = new THREE.Group();
     leg.position.set(0, 0, z);
     for (const s of [-1, 1]) {
@@ -602,7 +682,7 @@ export function initStudio(root: HTMLElement) {
     return g;
   }
   const chairTemplate = makeChair();
-  const SEAT_Z = [-1.3, -0.1]; // mesa para 4: duas cadeiras de cada lado, entre os pés da mesa
+  const SEAT_Z = [-1.48, -0.52]; // mesa para 4: duas cadeiras de cada lado
   const seats: { x: number; z: number; side: number }[] = [];
   for (const side of [-1, 1])
     for (const z of SEAT_Z) {
@@ -616,27 +696,41 @@ export function initStudio(root: HTMLElement) {
   // ---------------------------------------------------------------- microfones
   const micRingMat = new THREE.MeshBasicMaterial({ color: GOLD.clone().multiplyScalar(0.4), toneMapped: false });
   const micTips: THREE.Object3D[] = [];
+  const mugMat = new THREE.MeshStandardMaterial({ color: '#f4f4f2', roughness: 0.3 });
+  // Microfone em braço articulado preso na borda da mesa (como no estúdio real) + caneca
   function makeMic(side: number, z: number) {
     const g = new THREE.Group();
-    g.position.set(side * 0.33, TOP, z);
-    if (side < 0) g.rotation.y = Math.PI;
-    const base = cyl(0.055, 0.062, 0.018, M.black, 20);
-    base.position.y = 0.009;
-    g.add(base);
-    g.add(rod(new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0.24, 0), 0.008, M.metal));
-    g.add(rod(new THREE.Vector3(0, 0.24, 0), new THREE.Vector3(0.17, 0.33, 0), 0.007, M.metal));
+    g.position.set(side * 0.4, TOP, z);
+    if (side < 0) g.rotation.y = Math.PI; // +x local = na direção de quem senta
+    const clamp = box(0.05, 0.07, 0.05, M.black);
+    clamp.position.set(0.02, -0.02, 0.2);
+    g.add(clamp);
+    const V = (x: number, y: number, zz: number) => new THREE.Vector3(x, y, zz);
+    g.add(rod(V(0.02, 0, 0.2), V(0.02, 0.1, 0.2), 0.011, M.black));
+    g.add(rod(V(0.02, 0.1, 0.2), V(-0.06, 0.47, 0.11), 0.008, M.black));
+    g.add(rod(V(-0.06, 0.47, 0.11), V(0.22, 0.4, 0.01), 0.008, M.black));
+    const joint = new THREE.Mesh(new THREE.SphereGeometry(0.016, 10, 8), M.black);
+    joint.position.set(-0.06, 0.47, 0.11);
+    g.add(joint);
     const body = cyl(0.024, 0.021, 0.13, M.black, 14);
     body.rotation.z = -Math.PI / 2 + 0.15;
-    body.position.set(0.21, 0.33, 0);
+    body.position.set(0.26, 0.39, 0);
     g.add(body);
     const grille = new THREE.Mesh(new THREE.SphereGeometry(0.027, 16, 12), M.metal);
     grille.scale.set(1.25, 1, 1);
-    grille.position.set(0.285, 0.322, 0);
+    grille.position.set(0.335, 0.382, 0);
     g.add(grille);
     const ring = new THREE.Mesh(new THREE.TorusGeometry(0.025, 0.004, 6, 20), micRingMat);
     ring.rotation.y = Math.PI / 2;
-    ring.position.set(0.255, 0.326, 0);
+    ring.position.set(0.305, 0.386, 0);
     g.add(ring);
+    const mug = cyl(0.036, 0.034, 0.095, mugMat, 16);
+    mug.position.set(-0.08, 0.048, -0.17);
+    g.add(mug);
+    const handle = new THREE.Mesh(new THREE.TorusGeometry(0.022, 0.006, 6, 12), mugMat);
+    handle.position.set(-0.08, 0.05, -0.13);
+    handle.rotation.y = Math.PI / 2;
+    g.add(handle);
     const tip = new THREE.Object3D();
     tip.position.copy(grille.position);
     g.add(tip);
@@ -654,51 +748,39 @@ export function initStudio(root: HTMLElement) {
   const hole = new THREE.Path();
   hole.moveTo(-0.3, -0.3).lineTo(-0.3, 0.3).lineTo(0.3, 0.3).lineTo(0.3, -0.3).lineTo(-0.3, -0.3);
   frameShape.holes.push(hole);
-  for (const x of [-0.65, 0.65]) {
+  // painéis de LED quadrados no teto (sobre a mesa e sobre a área técnica)
+  const beamMat = new THREE.MeshBasicMaterial({ color: '#fff1d6', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+  const LEDS: [number, number][] = [
+    [-0.62, -1.72], [0.62, -1.72],
+    [-0.62, -0.42], [0.62, -0.42],
+    [-0.62, 1.15], [0.62, 1.15],
+  ];
+  for (const [x, z] of LEDS) {
     const led = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.5), panelGlowMat);
     led.rotation.x = Math.PI / 2;
-    led.position.set(x, H - 0.012, 0.7);
+    led.position.set(x, H - 0.012, z);
     room.add(led);
     const frame = new THREE.Mesh(new THREE.ShapeGeometry(frameShape), M.black);
     frame.rotation.x = Math.PI / 2;
-    frame.position.set(x, H - 0.01, 0.7);
+    frame.position.set(x, H - 0.01, z);
     room.add(frame);
+    if (z < 0) {
+      // facho de luz (só aparece na etapa de iluminação)
+      const beam = new THREE.CylinderGeometry(0.33, 0.62, 1.75, 4, 1, true);
+      beam.rotateY(Math.PI / 4);
+      const beamMesh = new THREE.Mesh(beam, beamMat);
+      beamMesh.position.set(x, H - 0.02 - 0.875, z);
+      beamMesh.userData.keep = true;
+      room.add(beamMesh);
+    }
   }
 
+  // spots do trilho do teto apontados para a mesa
   const spots: THREE.SpotLight[] = [];
-  const diffuserMat = new THREE.MeshBasicMaterial({ color: '#ffffff', toneMapped: false });
-  const beamMat = new THREE.MeshBasicMaterial({ color: '#fff1d6', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
-  const lookTarget = new THREE.Vector3(0, 0.95, -0.7);
+  const lookTarget = new THREE.Vector3(0, 0.95, -1.0);
   for (const side of [-1, 1]) {
-    const g = new THREE.Group();
-    g.position.set(side * 1.12, 0, 2.72);
-    room.add(g);
-    for (let i = 0; i < 3; i++) {
-      const a = (i / 3) * Math.PI * 2 + 0.4;
-      g.add(rod(new THREE.Vector3(0, 1.1, 0), new THREE.Vector3(Math.cos(a) * 0.38, 0, Math.sin(a) * 0.38), 0.011, M.metal));
-    }
-    g.add(rod(new THREE.Vector3(0, 1.1, 0), new THREE.Vector3(0, 1.9, 0), 0.014, M.metal));
-    const head = new THREE.Group();
-    head.position.set(0, 1.9, 0);
-    g.add(head);
-    head.lookAt(new THREE.Vector3().copy(lookTarget).sub(g.position));
-    const sb = new THREE.CylinderGeometry(0.42, 0.08, 0.5, 4, 1, true);
-    sb.rotateX(Math.PI / 2);
-    sb.rotateZ(Math.PI / 4);
-    sb.translate(0, 0, 0.25);
-    head.add(new THREE.Mesh(sb, new THREE.MeshStandardMaterial({ color: '#101114', roughness: 0.8, side: THREE.DoubleSide })));
-    const diff = new THREE.Mesh(new THREE.PlaneGeometry(0.59, 0.59), diffuserMat);
-    diff.position.z = 0.5;
-    head.add(diff);
-    const beam = new THREE.CylinderGeometry(0.34, 1.0, 2.4, 24, 1, true);
-    beam.rotateX(Math.PI / 2);
-    beam.translate(0, 0, 0.5 + 1.2);
-    const beamMesh = new THREE.Mesh(beam, beamMat);
-    beamMesh.userData.keep = true;
-    head.add(beamMesh);
-
-    const spot = new THREE.SpotLight('#fff1dc', 20, 9, 0.75, 0.9, 2);
-    spot.position.set(side * 1.12, 1.9, 2.72);
+    const spot = new THREE.SpotLight('#fff1dc', 20, 9, 0.8, 0.9, 2);
+    spot.position.set(side * 0.9, H - 0.1, 1.0);
     spot.target.position.copy(lookTarget);
     room.add(spot, spot.target);
     spots.push(spot);
@@ -795,9 +877,75 @@ export function initStudio(root: HTMLElement) {
     const world = new THREE.Vector3();
     ptzCams.push({ yaw, head, world, yawA: 0, pitchA: 0 });
   }
-  makePTZ(new THREE.Vector3(0, 1.32, 3.4), true);
-  makePTZ(new THREE.Vector3(-1.22, 2.12, BACK + 0.14), false);
-  makePTZ(new THREE.Vector3(1.22, 2.12, BACK + 0.14), false);
+  // três PTZ em tripé, na frente da mesa (como no estúdio real)
+  makePTZ(new THREE.Vector3(-1.02, 1.38, 0.72), true);
+  makePTZ(new THREE.Vector3(1.02, 1.38, 0.72), true);
+  makePTZ(new THREE.Vector3(0.38, 1.6, 1.68), true);
+
+  // ---------------------------------------------------------------- mesa de controle (área técnica)
+  {
+    const deskMat = new THREE.MeshStandardMaterial({ color: '#d2a56c', roughness: 0.55 });
+    const screenOn = new THREE.MeshBasicMaterial({ color: '#2d74d6', toneMapped: false });
+    const DX = -0.62;
+    const DZ = 2.4;
+    const top = box(1.5, 0.035, 0.66, deskMat);
+    top.position.set(DX, 0.76, DZ);
+    room.add(top);
+    for (const sx of [-1, 1])
+      for (const sz of [-1, 1]) {
+        const leg = box(0.035, 0.74, 0.035, M.black);
+        leg.position.set(DX + sx * 0.7, 0.37, DZ + sz * 0.29);
+        room.add(leg);
+      }
+    const shelf = box(1.42, 0.025, 0.12, deskMat);
+    shelf.position.set(DX, 0.16, DZ - 0.25);
+    room.add(shelf);
+    // três monitores virados para o operador (+z)
+    [-0.5, 0, 0.5].forEach((ox, i) => {
+      const mx = DX + ox;
+      const mz = DZ - 0.12 + (i === 1 ? -0.04 : 0);
+      const yaw = -ox * 0.5;
+      const mon = new THREE.Group();
+      mon.position.set(mx, 0.78, mz);
+      mon.rotation.y = yaw;
+      const base = box(0.2, 0.015, 0.14, M.black);
+      mon.add(base);
+      const neck = box(0.04, 0.16, 0.03, M.black);
+      neck.position.set(0, 0.08, -0.03);
+      mon.add(neck);
+      const bezel = box(0.5, 0.31, 0.03, M.black);
+      bezel.position.set(0, 0.29, -0.02);
+      mon.add(bezel);
+      const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.47, 0.28), screenOn);
+      scr.position.set(0, 0.29, -0.004);
+      mon.add(scr);
+      room.add(mon);
+    });
+    // mesa de som com botões
+    const mixer = box(0.42, 0.045, 0.24, M.black);
+    mixer.position.set(DX, 0.8, DZ + 0.16);
+    room.add(mixer);
+    const knobMat = new THREE.MeshStandardMaterial({ color: '#c9ced6', roughness: 0.35, metalness: 0.6 });
+    for (let i = 0; i < 8; i++)
+      for (let j = 0; j < 3; j++) {
+        const k = cyl(0.008, 0.008, 0.014, knobMat, 8);
+        k.position.set(DX - 0.17 + i * 0.048, 0.83, DZ + 0.08 + j * 0.05);
+        room.add(k);
+      }
+    // gabinete e microfone do operador
+    const tower = box(0.2, 0.4, 0.42, M.black);
+    tower.position.set(DX - 0.52, 0.2, DZ + 0.08);
+    room.add(tower);
+    room.add(rod(new THREE.Vector3(DX + 0.4, 0.78, DZ + 0.12), new THREE.Vector3(DX + 0.4, 0.98, DZ + 0.12), 0.007, M.black));
+    const opMic = cyl(0.022, 0.016, 0.12, M.black, 12);
+    opMic.rotation.x = Math.PI / 2 - 0.4;
+    opMic.position.set(DX + 0.4, 1.0, DZ + 0.17);
+    room.add(opMic);
+    const opChair = chairTemplate.clone();
+    opChair.position.set(DX, 0, DZ + 0.62);
+    opChair.rotation.y = Math.PI;
+    room.add(opChair);
+  }
 
   // junta a geometria estática: ~350 draw calls → ~30
   mergeStatic(room);
@@ -876,11 +1024,12 @@ export function initStudio(root: HTMLElement) {
 
   // ---------------------------------------------------------------- rótulos
   const labelAnchors: Record<string, THREE.Vector3> = {
-    table: new THREE.Vector3(0, 1.0, -0.7),
-    cams: new THREE.Vector3(0, 1.62, 3.4),
-    light: new THREE.Vector3(1.12, 2.3, 2.72),
+    table: new THREE.Vector3(0, 1.0, -1.0),
+    cams: new THREE.Vector3(1.02, 1.7, 0.72),
+    light: new THREE.Vector3(0.62, H - 0.02, -0.42),
     screen: new THREE.Vector3(0, 2.15, BACK),
-    audio: new THREE.Vector3(-W / 2, 1.9, 1.4),
+    audio: new THREE.Vector3(-W / 2, 2.2, -1.1),
+    control: new THREE.Vector3(-0.62, 1.25, 2.3),
   };
 
   // ---------------------------------------------------------------- tour (curvas de câmera)
@@ -1165,7 +1314,6 @@ export function initStudio(root: HTMLElement) {
     const light = state.light;
     spots.forEach((s) => (s.intensity = 22 * light * light));
     panelLights.forEach((p) => (p.intensity = 4.5 * light));
-    diffuserMat.color.setScalar(0.35 + light * 0.75);
     panelGlowMat.color.setScalar(0.5 + light * 0.9);
     beamMat.opacity = Math.max(0, light - 0.8) * 0.12;
     hemi.intensity = 0.35 + light * 0.3;

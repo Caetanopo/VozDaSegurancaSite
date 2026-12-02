@@ -3,8 +3,8 @@ export const site = {
   name: 'Voz da Segurança',
   brand: 'VS Studio',
   url: 'https://vozdaseguranca.com.br',
-  whatsapp: '5554981093915',
-  whatsappDisplay: '(54) 98109-3915',
+  whatsapp: '5554981092731',
+  whatsappDisplay: '(54) 98109-2731',
   email: 'vozdaseguranca@vozdaseguranca.com.br',
   address: {
     street: 'Rua Bento de Menezes',

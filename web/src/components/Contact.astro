@@ -61,6 +61,11 @@ const waIcon =
           title={c.map}
           data-map-src={`https://www.google.com/maps?q=${mapQuery}&output=embed`}
           referrerpolicy="no-referrer-when-downgrade"></iframe>
+        <!-- abre o Google Maps (app no celular) já com a rota da localização atual até o estúdio -->
+        <a class="route btn btn-gold" href={`https://www.google.com/maps/dir/?api=1&destination=${mapQuery}`} target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 21 3l-8 18-2-8-8-2Z"></path></svg>
+          {c.route}
+        </a>
       </div>
     </div>
 
@@ -217,6 +222,7 @@ const waIcon =
     height: 22px;
   }
   .map {
+    position: relative;
     margin-top: 24px;
     border-radius: var(--radius);
     overflow: hidden;
@@ -229,6 +235,25 @@ const waIcon =
     height: 100%;
     border: 0;
     filter: grayscale(0.4) invert(0.9) hue-rotate(180deg) contrast(0.9);
+  }
+  .route {
+    position: absolute;
+    /* centralizado sem transform (o hover do .btn usa transform) */
+    left: 0;
+    right: 0;
+    bottom: 16px;
+    width: max-content;
+    max-width: calc(100% - 24px);
+    margin-inline: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    white-space: nowrap;
+    box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.8);
+  }
+  .route svg {
+    width: 18px;
+    height: 18px;
   }
 
   .form {
