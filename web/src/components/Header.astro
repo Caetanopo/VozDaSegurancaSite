@@ -1,0 +1,521 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/img/logo.png';
+import { languages, t, type Lang } from '../i18n/ui';
+import { site, whatsappLink } from '../config';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const d = t(lang);
+const home = languages[lang].path;
+const links = [
+  { href: '#estudio', label: d.nav.studio },
+  { href: '#servicos', label: d.nav.services },
+  { href: '#radio', label: d.nav.radio },
+  { href: '#programas', label: d.nav.shows },
+  { href: '#contato', label: d.nav.contact },
+];
+---
+
+<header class="site-header" data-header>
+  <div class="bar">
+    <a class="brand" href={home} aria-label="Voz da Segurança">
+      <Image src={logo} alt="" width={96} height={96} loading="eager" class="brand-logo" />
+      <span class="brand-text">
+        <strong>Voz da Segurança</strong>
+        <small>VS Studio · Rádio Web</small>
+      </span>
+    </a>
+
+    <nav class="nav" aria-label="Principal">
+      {links.map((l) => <a href={l.href}>{l.label}</a>)}
+    </nav>
+
+    <div class="actions">
+      <button
+        class="radio-pill"
+        type="button"
+        data-radio-toggle
+        data-stream={site.radio.stream}
+        data-label-play={d.player.listen}
+        data-label-pause={d.player.pause}
+        data-label-loading={d.player.loading}
+        aria-pressed="false"
+      >
+        <span class="radio-icon" aria-hidden="true">
+          <svg class="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"></path></svg>
+          <svg class="i-pause" viewBox="0 0 24 24"><path fill="currentColor" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"></path></svg>
+        </span>
+        <span class="radio-text">
+          <span class="radio-onair"><span class="live-dot"></span>{d.player.onAir}</span>
+          <span class="radio-label" data-radio-label>{d.player.listen}</span>
+        </span>
+        <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      </button>
+
+      <div class="langs" role="group" aria-label={d.nav.language}>
+        {
+          Object.entries(languages).map(([code, l]) => (
+            <a href={l.path} hreflang={l.htmlLang} aria-current={code === lang ? 'true' : undefined} title={l.name}>
+              {l.label}
+            </a>
+          ))
+        }
+      </div>
+
+      <button class="menu-btn" type="button" data-menu-toggle aria-expanded="false" aria-controls="mobile-menu">
+        <span class="sr-only">{d.nav.menu}</span>
+        <span class="burger" aria-hidden="true"><i></i><i></i></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="mobile-menu" id="mobile-menu" data-menu aria-hidden="true">
+  <nav aria-label="Menu">
+    {
+      links.map((l, i) => (
+        <a href={l.href} data-menu-link style={`--i:${i}`}>
+          <span class="mm-num">0{i + 1}</span>
+          {l.label}
+        </a>
+      ))
+    }
+  </nav>
+  <div class="mm-foot">
+    <div class="langs langs-lg" role="group" aria-label={d.nav.language}>
+      {
+        Object.entries(languages).map(([code, l]) => (
+          <a href={l.path} hreflang={l.htmlLang} aria-current={code === lang ? 'true' : undefined}>
+            {l.label}
+          </a>
+        ))
+      }
+    </div>
+    <a class="btn btn-gold btn-lg" href={whatsappLink(d.hero.whatsText)} target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.04 2a9.9 9.9 0 0 0-8.5 15l-1.4 5.1 5.24-1.37A9.9 9.9 0 1 0 12.04 2Zm5.8 14.1c-.25.7-1.45 1.33-2 1.38-.53.05-1.02.24-3.44-.72-2.9-1.15-4.76-4.13-4.9-4.32-.14-.2-1.17-1.56-1.17-2.97s.74-2.1 1-2.39a1.06 1.06 0 0 1 .77-.36h.55c.18 0 .42-.07.65.5.25.58.83 2 .9 2.15.08.14.12.31.03.5-.1.2-.14.31-.29.48l-.43.5c-.14.15-.29.3-.12.6.17.28.75 1.24 1.6 2 1.1.98 2.03 1.28 2.32 1.43.29.14.46.12.63-.08.17-.19.72-.84.92-1.13.19-.29.38-.24.65-.14.26.1 1.68.79 1.97.93.29.15.48.22.55.34.07.12.07.7-.18 1.4Z"></path></svg>
+      {d.nav.cta}
+    </a>
+  </div>
+</div>
+
+<style>
+  .site-header {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 50;
+    padding: max(10px, env(safe-area-inset-top)) var(--gutter) 10px;
+    transition:
+      background 0.4s,
+      border-color 0.4s,
+      transform 0.5s var(--ease);
+    border-bottom: 1px solid transparent;
+  }
+  /* fundo sólido: desfoque (backdrop-filter) sobre vídeo/3D custa caro em aparelhos fracos */
+  :global(.site-header.is-scrolled) {
+    background: rgba(5, 7, 11, 0.94);
+    border-color: var(--line);
+  }
+  :global(.site-header.is-hidden) {
+    transform: translateY(-110%);
+  }
+  .bar {
+    max-width: var(--maxw);
+    margin-inline: auto;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-height: 48px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: none;
+  }
+  .brand-logo {
+    width: 44px;
+    height: 44px;
+    filter: drop-shadow(0 0 14px rgba(249, 184, 14, 0.25));
+  }
+  .brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.1;
+  }
+  .brand-text strong {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 1.35rem;
+    letter-spacing: 0.04em;
+  }
+  .brand-text small {
+    font-size: 0.66rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .nav {
+    display: none;
+    gap: 4px;
+    margin-left: auto;
+  }
+  .nav a {
+    position: relative;
+    padding: 10px 14px;
+    font-size: 0.92rem;
+    font-weight: 550;
+    color: var(--muted);
+    transition: color 0.25s;
+  }
+  .nav a::after {
+    content: '';
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: 4px;
+    height: 1px;
+    background: var(--gold);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s var(--ease);
+  }
+  .nav a:hover {
+    color: var(--text);
+  }
+  .nav a:hover::after {
+    transform: scaleX(1);
+  }
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-left: auto;
+  }
+
+  /* Botão da rádio */
+  .radio-pill {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 44px;
+    padding: 0 14px 0 5px;
+    border-radius: 999px;
+    background: rgba(10, 13, 20, 0.6);
+    border: 1px solid var(--line-strong);
+    transition:
+      background 0.3s,
+      border-color 0.3s;
+  }
+  .radio-pill:hover {
+    background: rgba(255, 255, 255, 0.1);
+  }
+  .radio-icon {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--gold);
+    color: var(--gold-ink);
+  }
+  .radio-icon svg {
+    width: 16px;
+    height: 16px;
+  }
+  .i-pause,
+  :global([data-radio-toggle].is-playing) .i-play {
+    display: none;
+  }
+  :global([data-radio-toggle].is-playing) .i-pause {
+    display: block;
+  }
+  .radio-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    line-height: 1.15;
+  }
+  .radio-onair {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #ff7b7b;
+  }
+  .radio-onair .live-dot {
+    width: 6px;
+    height: 6px;
+  }
+  .radio-label {
+    font-size: 0.82rem;
+    font-weight: 650;
+    white-space: nowrap;
+  }
+  .eq {
+    display: none;
+    align-items: flex-end;
+    gap: 2px;
+    height: 16px;
+  }
+  .eq i {
+    width: 3px;
+    height: 100%;
+    background: var(--gold);
+    border-radius: 2px;
+    transform-origin: bottom;
+    animation: eq 0.9s ease-in-out infinite;
+  }
+  .eq i:nth-child(2) {
+    animation-delay: -0.3s;
+  }
+  .eq i:nth-child(3) {
+    animation-delay: -0.6s;
+  }
+  .eq i:nth-child(4) {
+    animation-delay: -0.15s;
+  }
+  :global([data-radio-toggle].is-playing) .eq {
+    display: flex;
+  }
+  @keyframes eq {
+    0%,
+    100% {
+      transform: scaleY(0.25);
+    }
+    50% {
+      transform: scaleY(1);
+    }
+  }
+
+  .langs {
+    display: none;
+    padding: 4px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.03);
+  }
+  .langs a {
+    padding: 6px 10px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--dim);
+    transition:
+      color 0.2s,
+      background 0.2s;
+  }
+  .langs a:hover {
+    color: var(--text);
+  }
+  .langs a[aria-current] {
+    background: var(--surface-2);
+    color: var(--gold);
+  }
+  .menu-btn {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--line-strong);
+  }
+  .burger {
+    position: relative;
+    width: 18px;
+    height: 10px;
+  }
+  .burger i {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--text);
+    transition:
+      transform 0.45s var(--ease),
+      top 0.45s var(--ease);
+  }
+  .burger i:first-child {
+    top: 0;
+  }
+  .burger i:last-child {
+    top: 8px;
+  }
+  :global(.menu-open) .burger i:first-child {
+    top: 4px;
+    transform: rotate(45deg);
+  }
+  :global(.menu-open) .burger i:last-child {
+    top: 4px;
+    transform: rotate(-45deg);
+  }
+
+  /* Menu mobile */
+  .mobile-menu {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: calc(var(--header-h) + 40px) var(--gutter) max(28px, env(safe-area-inset-bottom));
+    background:
+      radial-gradient(120% 60% at 100% 0%, rgba(11, 93, 165, 0.35), transparent 60%),
+      radial-gradient(90% 50% at 0% 100%, rgba(249, 184, 14, 0.14), transparent 60%),
+      rgba(5, 7, 11, 0.97);
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.45s var(--ease),
+      visibility 0.45s;
+  }
+  :global(.menu-open) .mobile-menu {
+    opacity: 1;
+    visibility: visible;
+  }
+  .mobile-menu nav {
+    display: flex;
+    flex-direction: column;
+  }
+  .mobile-menu nav a {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    padding: 10px 0;
+    font-family: var(--font-display);
+    font-size: clamp(2.6rem, 11vw, 4rem);
+    line-height: 1;
+    letter-spacing: 0.02em;
+    border-bottom: 1px solid var(--line);
+    opacity: 0;
+    transform: translateY(24px);
+    transition:
+      opacity 0.5s var(--ease),
+      transform 0.6s var(--ease),
+      color 0.2s;
+    transition-delay: calc(var(--i) * 60ms);
+  }
+  .mobile-menu nav a:active {
+    color: var(--gold);
+  }
+  :global(.menu-open) .mobile-menu nav a {
+    opacity: 1;
+    transform: none;
+  }
+  .mm-num {
+    font-family: var(--font-body);
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--gold);
+    letter-spacing: 0.1em;
+  }
+  .mm-foot {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .langs-lg {
+    display: flex;
+    align-self: flex-start;
+  }
+  .langs-lg a {
+    padding: 10px 16px;
+    font-size: 0.85rem;
+  }
+
+  /* celulares: rádio vira um botão redondo (o texto continua para leitores de tela) */
+  @media (max-width: 539px) {
+    .bar {
+      gap: 10px;
+    }
+    .actions {
+      gap: 8px;
+    }
+    .brand {
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+    .brand-text {
+      min-width: 0;
+    }
+    .brand-text strong,
+    .brand-text small {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .radio-pill {
+      position: relative;
+      width: 44px;
+      padding: 0;
+      justify-content: center;
+      background: transparent;
+      border-color: rgba(249, 184, 14, 0.45);
+    }
+    .radio-text {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+    }
+    .radio-pill::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--live);
+      box-shadow: 0 0 0 2px var(--bg);
+    }
+    :global([data-radio-toggle].is-playing) .eq {
+      display: none;
+    }
+  }
+  @media (max-width: 380px) {
+    .brand-text strong {
+      font-size: 1.12rem;
+    }
+    .brand-text small {
+      font-size: 0.58rem;
+      letter-spacing: 0.12em;
+    }
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+    }
+  }
+  @media (max-width: 299px) {
+    .brand-text {
+      display: none;
+    }
+  }
+  @media (min-width: 1100px) {
+    .nav,
+    .langs {
+      display: flex;
+    }
+    .actions {
+      margin-left: 8px;
+    }
+    .menu-btn,
+    .mobile-menu {
+      display: none;
+    }
+    .brand-logo {
+      width: 48px;
+      height: 48px;
+    }
+  }
+</style>

@@ -1,0 +1,88 @@
+---
+import '@fontsource/bebas-neue/400.css';
+import '@fontsource-variable/inter';
+import '../styles/global.css';
+import { languages, t, type Lang } from '../i18n/ui';
+import { site } from '../config';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const d = t(lang);
+const canonical = new URL(languages[lang].path, site.url).href;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': ['LocalBusiness', 'RadioStation'],
+  name: 'Voz da Segurança · VS Studio',
+  description: d.meta.description,
+  url: site.url,
+  email: site.email,
+  telephone: '+55 54 98109-3915',
+  image: new URL('/og.jpg', site.url).href,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: site.address.street,
+    addressLocality: site.address.city,
+    addressRegion: site.address.state,
+    postalCode: site.address.zip,
+    addressCountry: 'BR',
+  },
+  sameAs: [site.social.instagram, site.social.facebook, site.social.youtube],
+};
+---
+
+<!doctype html>
+<html lang={languages[lang].htmlLang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{d.meta.title}</title>
+    <meta name="description" content={d.meta.description} />
+    <meta name="theme-color" content="#05070b" />
+    <link rel="canonical" href={canonical} />
+    {
+      Object.values(languages).map((l) => (
+        <link rel="alternate" hreflang={l.htmlLang} href={new URL(l.path, site.url).href} />
+      ))
+    }
+    <link rel="alternate" hreflang="x-default" href={site.url + '/'} />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Voz da Segurança" />
+    <meta property="og:title" content={d.meta.title} />
+    <meta property="og:description" content={d.meta.description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL('/og.jpg', site.url).href} />
+    <meta property="og:locale" content={languages[lang].htmlLang.replace('-', '_')} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="preconnect" href="https://i.ytimg.com" />
+    <link rel="preconnect" href="https://www.youtube.com" />
+
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+
+    {
+      site.gaId && (
+        <>
+          <script async src={`https://www.googletagmanager.com/gtag/js?id=${site.gaId}`} />
+          <script
+            is:inline
+            set:html={`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${site.gaId}',{anonymize_ip:true});`}
+          />
+        </>
+      )
+    }
+  </head>
+  <body>
+    <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+    <slot />
+    <script>
+      import '../scripts/main.ts';
+    </script>
+  </body>
+</html>

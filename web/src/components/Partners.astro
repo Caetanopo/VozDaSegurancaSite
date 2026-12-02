@@ -1,0 +1,431 @@
+---
+import { Image } from 'astro:assets';
+import photo from '../assets/img/estudio-frente.png';
+import { t, type Lang } from '../i18n/ui';
+import { whatsappLink } from '../config';
+import { sponsors, support, asstbmBrand, team } from '../data/content';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const d = t(lang);
+const a = d.about;
+const p = d.partners;
+const tm = d.team;
+// duas fileiras do carrossel infinito
+const half = Math.ceil(sponsors.length / 2);
+const rows = [sponsors.slice(0, half), sponsors.slice(half)];
+---
+
+<section class="section about" id="sobre">
+  <div class="container about-grid">
+    <div class="about-copy">
+      <header class="sec-head rv">
+        <p class="kicker">{a.kicker}</p>
+        <h2>{a.title}</h2>
+      </header>
+      <div class="about-text rv" style="--rv:1">
+        <p>{a.p1}</p>
+        <p>{a.p2}</p>
+        <p>{a.p3}</p>
+      </div>
+      <a class="asstbm rv" style="--rv:2" href={asstbmBrand.url} target="_blank" rel="noopener">
+        <span class="asstbm-logo">
+          <Image src={asstbmBrand.logo} alt="ASSTBM" width={160} quality={80} />
+        </span>
+        <span class="asstbm-text">
+          <strong>{a.asstbm}</strong>
+          <small>{a.asstbmCta} →</small>
+        </span>
+      </a>
+    </div>
+    <figure class="about-photo rv" style="--rv:1">
+      <Image src={photo} alt="VS Studio" width={900} quality={74} loading="lazy" />
+      <span class="corner tl"></span><span class="corner br"></span>
+    </figure>
+  </div>
+</section>
+
+<section class="section partners" id="parceiros">
+  <div class="container">
+    <header class="sec-head center rv">
+      <p class="kicker">{p.kicker}</p>
+      <h2>{p.title}</h2>
+      <p class="lead">{p.lead}</p>
+    </header>
+  </div>
+
+  <div class="marquee rv" aria-label={p.title} data-pause-offscreen>
+    {
+      rows.map((row, r) => (
+        <div class={`track ${r ? 'reverse' : ''}`}>
+          {[0, 1].map((copy) =>
+            row.map((b) => (
+              <a class={`logo${b.bg ? ' is-boxed' : ''}`} style={b.bg ? `--tile:${b.bg}` : undefined} href={b.url} target="_blank" rel="noopener" title={b.name} aria-hidden={copy ? 'true' : undefined} tabindex={copy ? -1 : undefined}>
+                <Image src={b.logo} alt={b.name} width={360} quality={82} loading="lazy" />
+              </a>
+            )),
+          )}
+        </div>
+      ))
+    }
+  </div>
+
+  <div class="container">
+    <div class="partner-cta rv">
+      <a class="btn btn-gold btn-lg" href={whatsappLink(p.whats)} target="_blank" rel="noopener">{p.cta}</a>
+    </div>
+
+    <div class="support">
+      <h3 class="support-title rv">{p.support}</h3>
+      <div class="support-grid">
+        {
+          support.map((b, i) => (
+            <a class="sup rv" style={`--rv:${i % 4}`} href={b.url} target="_blank" rel="noopener" title={b.name}>
+              <Image src={b.logo} alt={b.name} width={180} quality={80} loading="lazy" />
+              <span>{b.name}</span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section team" id="equipe">
+  <div class="container">
+    <header class="sec-head rv">
+      <p class="kicker">{tm.kicker}</p>
+      <h2>{tm.title}</h2>
+    </header>
+    <div class="team-grid">
+      {
+        team.map((m, i) => (
+          <article class="member rv" style={`--rv:${i}`}>
+            <div class="avatar">
+              {m.photo ? <Image src={m.photo} alt={m.name} width={240} height={240} quality={78} loading="lazy" /> : <span>{m.initials}</span>}
+            </div>
+            <p class="role">{tm.members[i].role}</p>
+            <h3>{m.name}</h3>
+            <p class="detail">{tm.members[i].detail}</p>
+            <a class="ig" href={m.instagram} target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="1" fill="currentColor" /></svg>
+              @{m.instagram.split('instagram.com/')[1].replace(/\/$/, '')}
+            </a>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  /* ---------- sobre ---------- */
+  .about-grid {
+    display: grid;
+    gap: 48px;
+    align-items: center;
+  }
+  .about-text p {
+    margin: 0 0 16px;
+    font-size: 1.05rem;
+    color: #c9ced7;
+  }
+  .asstbm {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 28px;
+    padding: 14px 20px 14px 14px;
+    border-radius: 18px;
+    border: 1px solid rgba(249, 184, 14, 0.35);
+    background: rgba(249, 184, 14, 0.06);
+    transition: background 0.3s;
+  }
+  .asstbm:hover {
+    background: rgba(249, 184, 14, 0.12);
+  }
+  .asstbm-logo {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 76px;
+    height: 76px;
+    padding: 8px;
+    border-radius: 14px;
+    background: #fff;
+  }
+  .asstbm-logo :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .asstbm-text {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .asstbm-text strong {
+    font-size: 1.02rem;
+    line-height: 1.3;
+  }
+  .asstbm-text small {
+    color: var(--gold);
+    font-weight: 650;
+  }
+  .about-photo {
+    position: relative;
+    margin: 0;
+    border-radius: var(--radius);
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+  }
+  .about-photo :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .corner {
+    position: absolute;
+    width: 44px;
+    height: 44px;
+    border: 2px solid var(--gold);
+  }
+  .tl {
+    top: 14px;
+    left: 14px;
+    border-right: 0;
+    border-bottom: 0;
+  }
+  .br {
+    right: 14px;
+    bottom: 14px;
+    border-left: 0;
+    border-top: 0;
+  }
+  @media (min-width: 960px) {
+    .about-grid {
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+    }
+  }
+
+  /* ---------- parceiros ---------- */
+  .partners {
+    background:
+      radial-gradient(60% 40% at 50% 0%, rgba(249, 184, 14, 0.08), transparent 70%),
+      var(--bg-2);
+    overflow: hidden;
+  }
+  .center {
+    margin-inline: auto;
+    text-align: center;
+  }
+  .center .lead {
+    margin-inline: auto;
+  }
+  .center :global(.kicker::before) {
+    display: none;
+  }
+  .marquee {
+    --tile-w: clamp(148px, 36vw, 208px);
+    --gap: clamp(12px, 1.6vw, 18px);
+    display: grid;
+    gap: var(--gap);
+    padding-block: 6px;
+    mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  }
+  .track {
+    display: flex;
+    align-items: center;
+    gap: var(--gap);
+    width: max-content;
+    animation: slide 60s linear infinite;
+  }
+  .track.reverse {
+    animation-direction: reverse;
+    animation-duration: 68s;
+  }
+  .marquee:hover .track,
+  :global(.is-offscreen) .track {
+    animation-play-state: paused;
+  }
+  /* metade da faixa = uma cópia completa + um espaçamento */
+  @keyframes slide {
+    to {
+      transform: translateX(calc(-50% - var(--gap) / 2));
+    }
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: var(--tile-w);
+    aspect-ratio: 16 / 9;
+    padding: calc(var(--tile-w) * 0.09) calc(var(--tile-w) * 0.11);
+    border-radius: 16px;
+    background: var(--tile, #fff);
+    box-shadow: 0 10px 30px -18px rgba(0, 0, 0, 0.8);
+    overflow: hidden;
+    transition: transform 0.4s var(--ease);
+  }
+  .logo.is-boxed {
+    padding: 0;
+  }
+  .logo:hover {
+    transform: translateY(-4px);
+  }
+  .logo :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .partner-cta {
+    display: flex;
+    justify-content: center;
+    margin-top: 40px;
+  }
+  .support {
+    margin-top: clamp(64px, 9vw, 110px);
+  }
+  .support-title {
+    margin: 0 0 24px;
+    text-align: center;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .support-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .sup {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 18px 12px;
+    border-radius: 16px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.03);
+    text-align: center;
+    transition:
+      border-color 0.3s,
+      transform 1.1s var(--ease),
+      opacity 0.9s var(--ease);
+  }
+  .sup:hover {
+    border-color: rgba(249, 184, 14, 0.4);
+  }
+  .sup :global(img) {
+    width: 72px;
+    height: 72px;
+    object-fit: contain;
+  }
+  .sup span {
+    font-size: 0.8rem;
+    line-height: 1.3;
+    color: var(--muted);
+  }
+  @media (min-width: 760px) {
+    .support-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .track {
+      flex-wrap: wrap;
+      width: auto;
+      justify-content: center;
+      animation: none;
+    }
+  }
+
+  /* ---------- equipe ---------- */
+  .team-grid {
+    display: grid;
+    gap: 16px;
+  }
+  .member {
+    position: relative;
+    padding: 28px;
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    background:
+      radial-gradient(80% 60% at 100% 0%, rgba(11, 93, 165, 0.25), transparent 70%),
+      rgba(255, 255, 255, 0.03);
+    transition:
+      transform 1.1s var(--ease),
+      opacity 0.9s var(--ease);
+  }
+  .avatar {
+    display: grid;
+    place-items: center;
+    width: 96px;
+    height: 96px;
+    margin-bottom: 20px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: linear-gradient(135deg, var(--gold-2), #d08a00);
+    box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px rgba(249, 184, 14, 0.6);
+  }
+  .avatar :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 25%; /* retratos: prioriza o rosto */
+  }
+  .avatar span {
+    font-family: var(--font-display);
+    font-size: 2.6rem;
+    color: var(--gold-ink);
+  }
+  .role {
+    margin: 0;
+    font-size: 0.74rem;
+    font-weight: 750;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+  .member h3 {
+    margin: 6px 0 0;
+    font-size: 1.4rem;
+    font-weight: 750;
+    line-height: 1.2;
+  }
+  .detail {
+    margin: 6px 0 0;
+    color: var(--muted);
+  }
+  .ig {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 18px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .ig svg {
+    width: 18px;
+    height: 18px;
+    color: var(--gold);
+  }
+  .ig:hover {
+    color: var(--gold);
+  }
+  @media (min-width: 860px) {
+    .team-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+  }
+</style>

@@ -1,0 +1,462 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/img/logo.png';
+import { t, languages, type Lang } from '../i18n/ui';
+import { site, whatsappLink } from '../config';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const d = t(lang);
+const c = d.contact;
+const f = d.footer;
+const addr = site.address;
+const addrLine = `${addr.street} · ${addr.district}, ${addr.city} - ${addr.state} · CEP ${addr.zip}`;
+const mapQuery = encodeURIComponent(`${addr.street}, ${addr.district}, ${addr.city} - ${addr.state}, ${addr.zip}`);
+const year = new Date().getFullYear();
+const nav = [
+  { href: '#estudio', label: d.nav.studio },
+  { href: '#servicos', label: d.nav.services },
+  { href: '#radio', label: d.nav.radio },
+  { href: '#programas', label: d.nav.shows },
+  { href: '#contato', label: d.nav.contact },
+];
+const waIcon =
+  'M12.04 2a9.9 9.9 0 0 0-8.5 15l-1.4 5.1 5.24-1.37A9.9 9.9 0 1 0 12.04 2Zm5.8 14.1c-.25.7-1.45 1.33-2 1.38-.53.05-1.02.24-3.44-.72-2.9-1.15-4.76-4.13-4.9-4.32-.14-.2-1.17-1.56-1.17-2.97s.74-2.1 1-2.39a1.06 1.06 0 0 1 .77-.36h.55c.18 0 .42-.07.65.5.25.58.83 2 .9 2.15.08.14.12.31.03.5-.1.2-.14.31-.29.48l-.43.5c-.14.15-.29.3-.12.6.17.28.75 1.24 1.6 2 1.1.98 2.03 1.28 2.32 1.43.29.14.46.12.63-.08.17-.19.72-.84.92-1.13.19-.29.38-.24.65-.14.26.1 1.68.79 1.97.93.29.15.48.22.55.34.07.12.07.7-.18 1.4Z';
+---
+
+<section class="section contact" id="contato">
+  <div class="container contact-grid">
+    <div>
+      <header class="sec-head rv">
+        <p class="kicker">{c.kicker}</p>
+        <h2>{c.title}</h2>
+        <p class="lead">{c.lead}</p>
+      </header>
+
+      <ul class="info rv" style="--rv:1">
+        <li>
+          <a href={whatsappLink(d.hero.whatsText)} target="_blank" rel="noopener">
+            <span class="ico wa"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d={waIcon}></path></svg></span>
+            <span><small>{c.whatsapp}</small>{site.whatsappDisplay}</span>
+          </a>
+        </li>
+        <li>
+          <a href={`mailto:${site.email}`}>
+            <span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="3"></rect><path d="m4 7 8 6 8-6"></path></svg></span>
+            <span><small>{c.email}</small>{site.email}</span>
+          </a>
+        </li>
+        <li>
+          <a href={`https://www.google.com/maps/search/?api=1&query=${mapQuery}`} target="_blank" rel="noopener">
+            <span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"></path><circle cx="12" cy="9.5" r="2.5"></circle></svg></span>
+            <span><small>{c.address}</small>{addrLine}</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="map rv" style="--rv:2">
+        <iframe
+          title={c.map}
+          data-map-src={`https://www.google.com/maps?q=${mapQuery}&output=embed`}
+          referrerpolicy="no-referrer-when-downgrade"></iframe>
+      </div>
+    </div>
+
+    <form
+      class="form rv"
+      style="--rv:1"
+      data-wa-form
+      data-wa={site.whatsapp}
+      data-intro={c.intro}
+      data-required={c.required}
+      data-l-name={c.labels.name}
+      data-l-phone={c.labels.phone}
+      data-l-company={c.labels.company}
+      data-l-service={c.labels.service}
+      data-l-message={c.labels.message}
+      novalidate
+    >
+      <label>
+        <span>{c.name} *</span>
+        <input name="name" autocomplete="name" required />
+      </label>
+      <label>
+        <span>{c.phone}</span>
+        <input name="phone" type="tel" autocomplete="tel" inputmode="tel" />
+      </label>
+      <label>
+        <span>{c.company}</span>
+        <input name="company" autocomplete="organization" />
+      </label>
+      <label>
+        <span>{c.service}</span>
+        <select name="service">
+          {d.services.items.map((s) => <option>{s.title}</option>)}
+          <option>{c.serviceOther}</option>
+        </select>
+      </label>
+      <label class="full">
+        <span>{c.message} *</span>
+        <textarea name="message" rows="5" placeholder={c.messagePh} required></textarea>
+      </label>
+      <p class="form-error" data-form-error role="alert" hidden></p>
+      <button class="btn btn-gold btn-lg send" type="submit">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d={waIcon}></path></svg>
+        {c.send}
+      </button>
+      <p class="note">{c.priceNote}</p>
+    </form>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container">
+    <div class="foot-top">
+      <div class="foot-brand">
+        <Image src={logo} alt="Voz da Segurança · VS Studio" width={120} height={120} loading="lazy" />
+        <p>{f.tagline}</p>
+      </div>
+      <nav class="foot-nav" aria-label="Rodapé">
+        {nav.map((n) => <a href={n.href}>{n.label}</a>)}
+      </nav>
+      <div class="foot-social">
+        <a href={site.social.instagram} target="_blank" rel="noopener" aria-label="Instagram">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.5" cy="6.5" r="1" fill="currentColor"></circle></svg>
+        </a>
+        <a href={site.social.facebook} target="_blank" rel="noopener" aria-label="Facebook">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.5 21v-7.5H16l.4-3H13.5V8.6c0-.87.25-1.45 1.5-1.45h1.55V4.5a20 20 0 0 0-2.27-.12c-2.25 0-3.78 1.37-3.78 3.9v2.22H8v3h2.5V21h3Z"></path></svg>
+        </a>
+        <a href={site.social.youtube} target="_blank" rel="noopener" aria-label="YouTube">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8ZM9.8 15.1V8.9l5.8 3.1-5.8 3.1Z"></path></svg>
+        </a>
+        <a href={whatsappLink(d.hero.whatsText)} target="_blank" rel="noopener" aria-label="WhatsApp">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d={waIcon}></path></svg>
+        </a>
+      </div>
+    </div>
+    <div class="hairline"></div>
+    <div class="foot-bottom">
+      <p>© {year} Voz da Segurança · VS Studio. {f.rights}</p>
+      <p class="langs">
+        {Object.entries(languages).map(([code, l]) => <a href={l.path} aria-current={code === lang ? 'true' : undefined}>{l.label}</a>)}
+      </p>
+      <p>{f.dev}</p>
+    </div>
+  </div>
+</footer>
+
+<a class="wa-float" href={whatsappLink(d.hero.whatsText)} target="_blank" rel="noopener" data-wa-float aria-label={f.float}>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d={waIcon}></path></svg>
+  <span>{f.float}</span>
+</a>
+
+<style>
+  .contact {
+    background:
+      radial-gradient(60% 50% at 100% 100%, rgba(249, 184, 14, 0.1), transparent 70%),
+      radial-gradient(60% 50% at 0% 0%, rgba(11, 93, 165, 0.18), transparent 70%),
+      var(--bg);
+  }
+  .contact-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+  }
+  .info {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .info a {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px;
+    border-radius: 16px;
+    transition: background 0.25s;
+  }
+  .info a:hover {
+    background: rgba(255, 255, 255, 0.05);
+  }
+  .info a > span:last-child {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .info small {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+  .ico {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: rgba(249, 184, 14, 0.1);
+    border: 1px solid rgba(249, 184, 14, 0.3);
+    color: var(--gold);
+  }
+  .ico.wa {
+    background: rgba(37, 211, 102, 0.12);
+    border-color: rgba(37, 211, 102, 0.4);
+    color: #25d366;
+  }
+  .ico svg {
+    width: 22px;
+    height: 22px;
+  }
+  .map {
+    margin-top: 24px;
+    border-radius: var(--radius);
+    overflow: hidden;
+    border: 1px solid var(--line);
+    aspect-ratio: 16 / 10;
+    background: var(--bg-3);
+  }
+  .map iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    filter: grayscale(0.4) invert(0.9) hue-rotate(180deg) contrast(0.9);
+  }
+
+  .form {
+    display: grid;
+    gap: 14px;
+    align-content: start;
+    padding: clamp(22px, 3vw, 36px);
+    border-radius: 24px;
+    border: 1px solid var(--line-strong);
+    background: linear-gradient(165deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
+    box-shadow: 0 40px 100px -50px rgba(0, 0, 0, 0.9);
+  }
+  .form label {
+    display: grid;
+    gap: 6px;
+  }
+  .form label > span {
+    font-size: 0.88rem;
+    font-weight: 650;
+    color: #d5d9e0;
+  }
+  .form input,
+  .form select,
+  .form textarea {
+    width: 100%;
+    min-height: 52px;
+    padding: 12px 16px;
+    border-radius: 14px;
+    border: 1px solid var(--line-strong);
+    background: rgba(5, 7, 11, 0.6);
+    color: var(--text);
+    font: inherit;
+    font-size: 1rem;
+    transition:
+      border-color 0.2s,
+      box-shadow 0.2s;
+  }
+  .form textarea {
+    resize: vertical;
+    min-height: 130px;
+  }
+  .form select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%23f9b80e' stroke-width='2' d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    background-size: 20px;
+  }
+  .form select option {
+    background: #0f1520;
+  }
+  .form input:focus,
+  .form select:focus,
+  .form textarea:focus {
+    outline: none;
+    border-color: var(--gold);
+    box-shadow: 0 0 0 4px rgba(249, 184, 14, 0.15);
+  }
+  .form-error {
+    margin: 0;
+    color: #ff8a8a;
+    font-weight: 600;
+  }
+  .send {
+    width: 100%;
+    margin-top: 6px;
+  }
+  .note {
+    margin: 0;
+    text-align: center;
+    font-size: 0.82rem;
+    color: var(--dim);
+  }
+  @media (min-width: 700px) {
+    .form {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+    .form .full,
+    .form .send,
+    .form .note,
+    .form-error {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (min-width: 1000px) {
+    .contact-grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 64px;
+      align-items: start;
+    }
+    .form {
+      position: sticky;
+      top: 100px;
+    }
+  }
+
+  /* ---------- rodapé ---------- */
+  .footer {
+    padding: 64px 0 calc(28px + env(safe-area-inset-bottom));
+    background: #030406;
+    border-top: 1px solid var(--line);
+  }
+  .foot-top {
+    display: grid;
+    gap: 32px;
+    padding-bottom: 40px;
+  }
+  .foot-brand {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .foot-brand :global(img) {
+    width: 72px;
+    height: 72px;
+  }
+  .foot-brand p {
+    margin: 0;
+    max-width: 34ch;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+  .foot-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 22px;
+  }
+  .foot-nav a {
+    color: var(--muted);
+    font-weight: 550;
+  }
+  .foot-nav a:hover {
+    color: var(--gold);
+  }
+  .foot-social {
+    display: flex;
+    gap: 10px;
+  }
+  .foot-social a {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    border: 1px solid var(--line-strong);
+    color: var(--text);
+    transition:
+      background 0.25s,
+      color 0.25s,
+      border-color 0.25s;
+  }
+  .foot-social a:hover {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: var(--gold-ink);
+  }
+  .foot-social svg {
+    width: 20px;
+    height: 20px;
+  }
+  .foot-bottom {
+    display: grid;
+    gap: 10px;
+    padding-top: 24px;
+    font-size: 0.82rem;
+    color: var(--dim);
+  }
+  .foot-bottom p {
+    margin: 0;
+  }
+  .langs {
+    display: flex;
+    gap: 14px;
+  }
+  .langs a[aria-current] {
+    color: var(--gold);
+  }
+  @media (min-width: 960px) {
+    .foot-top {
+      grid-template-columns: 1.4fr 1fr auto;
+      align-items: center;
+    }
+    .foot-bottom {
+      grid-template-columns: 1fr auto auto;
+      gap: 32px;
+    }
+  }
+
+  /* ---------- WhatsApp flutuante ---------- */
+  .wa-float {
+    position: fixed;
+    right: 16px;
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 58px;
+    padding: 0 18px 0 16px;
+    border-radius: 999px;
+    background: #25d366;
+    color: #04210f;
+    font-weight: 750;
+    box-shadow: 0 14px 36px -10px rgba(37, 211, 102, 0.7);
+    opacity: 0;
+    transform: translateY(20px) scale(0.9);
+    pointer-events: none;
+    transition:
+      opacity 0.4s var(--ease),
+      transform 0.5s var(--ease);
+  }
+  .wa-float svg {
+    width: 28px;
+    height: 28px;
+  }
+  :global(.wa-float.is-visible) {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+  @media (max-width: 520px) {
+    .wa-float span {
+      display: none;
+    }
+    .wa-float {
+      width: 58px;
+      padding: 0;
+      justify-content: center;
+    }
+  }
+</style>

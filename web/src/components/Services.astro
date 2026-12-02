@@ -1,0 +1,359 @@
+---
+import { Image, getImage } from 'astro:assets';
+import { t, type Lang } from '../i18n/ui';
+import { site, whatsappLink } from '../config';
+import { gallery } from '../data/content';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const s = t(lang).services;
+const droneId = site.youtube.droneVideoId;
+
+const icons: Record<string, string> = {
+  podcast:
+    '<path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v3M8 21h8"/>',
+  radio:
+    '<circle cx="12" cy="12" r="2"/><path d="M16.2 7.8a6 6 0 0 1 0 8.4M7.8 16.2a6 6 0 0 1 0-8.4M19 5a10 10 0 0 1 0 14M5 19A10 10 0 0 1 5 5"/>',
+  video:
+    '<rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="m15.5 10.5 6-3.5v10l-6-3.5"/>',
+  drone:
+    '<rect x="9" y="10" width="6" height="4" rx="1.2"/><path d="M9 11 6 8M15 11l3-3M9 13l-3 3M15 13l3 3"/><path d="M3 6.5h6M15 6.5h6M3 17.5h6M15 17.5h6"/>',
+};
+
+const fulls = await Promise.all(gallery.map((g) => getImage({ src: g, width: 1600, format: 'webp', quality: 78 })));
+---
+
+<section class="section services" id="servicos">
+  <div class="container">
+    <header class="sec-head rv">
+      <p class="kicker">{s.kicker}</p>
+      <h2>{s.title}</h2>
+      <p class="lead">{s.lead}</p>
+    </header>
+
+    <div class="grid">
+      {
+        s.items.map((it, i) => (
+          <article class={`svc svc-${it.key} rv`} style={`--rv:${i % 2}`}>
+            {it.key === 'drone' && (
+              <div class="svc-media" aria-hidden="true">
+                <img src={`https://i.ytimg.com/vi/${droneId}/maxresdefault.jpg`} alt="" loading="lazy" decoding="async" />
+              </div>
+            )}
+            <div class="svc-body">
+              <div class="svc-top">
+                <span class="svc-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" set:html={icons[it.key]} />
+                </span>
+                <span class="svc-num">0{i + 1}</span>
+              </div>
+              <h3>{it.title}</h3>
+              <p class="svc-tag">{it.tagline}</p>
+              <p class="svc-text">{it.text}</p>
+              <ul>
+                {it.bullets.map((b) => (
+                  <li>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m5 12.5 4.2 4.2L19 7" /></svg>
+                    {b}
+                  </li>
+                ))}
+              </ul>
+              <div class="svc-actions">
+                <a class="btn btn-gold" href={whatsappLink(it.whats)} target="_blank" rel="noopener">
+                  {s.cta}
+                </a>
+                {it.key === 'drone' && (
+                  <button class="btn btn-ghost" type="button" data-video-open={droneId}>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" /></svg>
+                    {s.watch}
+                  </button>
+                )}
+                <span class="price">{s.priceNote}</span>
+              </div>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+
+    <div class="gallery rv">
+      <div class="gallery-head">
+        <h3>{s.galleryTitle}</h3>
+        <div class="gallery-nav">
+          <button type="button" class="nav-btn" data-strip-prev aria-label="Anterior">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m14.5 6-6 6 6 6" /></svg>
+          </button>
+          <button type="button" class="nav-btn" data-strip-next aria-label="Próxima">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m9.5 6 6 6-6 6" /></svg>
+          </button>
+        </div>
+      </div>
+      <div class="strip" data-drag-scroll>
+        {
+          gallery.map((g, i) => (
+            <a class="shot" href={fulls[i].src} data-lightbox draggable="false">
+              <Image src={g} alt={`${s.galleryTitle} ${i + 1}`} width={720} quality={74} loading="lazy" draggable="false" />
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .services {
+    background:
+      radial-gradient(60% 40% at 100% 0%, rgba(11, 93, 165, 0.16), transparent 70%),
+      var(--bg);
+  }
+  .grid {
+    display: grid;
+    gap: 16px;
+  }
+  .svc {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    background: linear-gradient(165deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.015));
+    isolation: isolate;
+    transition:
+      border-color 0.4s,
+      transform 1.1s var(--ease),
+      opacity 0.9s var(--ease);
+  }
+  .svc::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(70% 60% at 100% 0%, rgba(249, 184, 14, 0.12), transparent 70%);
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+  .svc:hover {
+    border-color: rgba(249, 184, 14, 0.4);
+  }
+  .svc:hover::before {
+    opacity: 1;
+  }
+  .svc-body {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: clamp(22px, 3vw, 36px);
+  }
+  .svc-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 22px;
+  }
+  .svc-icon {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    background: rgba(249, 184, 14, 0.1);
+    border: 1px solid rgba(249, 184, 14, 0.35);
+    color: var(--gold);
+  }
+  .svc-icon svg {
+    width: 28px;
+    height: 28px;
+  }
+  .svc-num {
+    font-family: var(--font-display);
+    font-size: 2.4rem;
+    line-height: 1;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(255, 255, 255, 0.28);
+  }
+  .svc h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(2rem, 6vw, 2.8rem);
+    line-height: 0.95;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+  }
+  .svc-tag {
+    margin: 8px 0 0;
+    font-weight: 650;
+    color: var(--gold);
+  }
+  .svc-text {
+    margin: 14px 0 0;
+    color: #c6ccd5;
+  }
+  .svc ul {
+    display: grid;
+    gap: 10px;
+    margin: 20px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .svc li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 0.97rem;
+  }
+  .svc li svg {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin-top: 2px;
+    color: var(--gold);
+  }
+  .svc-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 16px;
+    margin-top: auto;
+    padding-top: 28px;
+  }
+  .price {
+    font-size: 0.8rem;
+    letter-spacing: 0.06em;
+    color: var(--dim);
+  }
+
+  /* cartão do drone: imagem do filme ao fundo */
+  .svc-drone {
+    border-color: rgba(249, 184, 14, 0.25);
+  }
+  .svc-media {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+  .svc-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.38;
+    transform: scale(1.05);
+    transition: transform 1.4s var(--ease);
+  }
+  .svc-media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(5, 7, 11, 0.55), rgba(5, 7, 11, 0.92) 70%);
+  }
+  .svc-drone:hover .svc-media img {
+    transform: scale(1.12);
+  }
+
+  @media (min-width: 900px) {
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+    .svc-drone .svc-media img {
+      opacity: 0.5;
+    }
+  }
+
+  /* galeria */
+  .gallery {
+    margin-top: clamp(56px, 8vw, 96px);
+  }
+  .gallery-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+  .gallery-head h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(1.8rem, 5vw, 2.6rem);
+    text-transform: uppercase;
+  }
+  .gallery-nav {
+    display: flex;
+    gap: 10px;
+  }
+  .nav-btn {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 1px solid var(--line-strong);
+    color: var(--text);
+    transition:
+      background 0.3s,
+      color 0.3s,
+      border-color 0.3s,
+      opacity 0.3s;
+  }
+  .nav-btn:hover {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: var(--gold-ink);
+  }
+  .nav-btn:disabled {
+    opacity: 0.3;
+    pointer-events: none;
+  }
+  .nav-btn svg {
+    width: 22px;
+    height: 22px;
+  }
+  .strip {
+    display: flex;
+    gap: 14px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+    overscroll-behavior-x: contain;
+    padding-bottom: 10px;
+    /* alinhada ao texto na esquerda e "sangrando" até a borda da tela na direita */
+    margin-right: calc(50% - 50vw);
+    padding-right: var(--gutter);
+    scroll-padding-left: 0;
+    scrollbar-width: none;
+  }
+  :global(.strip.is-dragging) {
+    cursor: grabbing;
+    scroll-snap-type: none;
+  }
+  :global(.strip.is-dragging) .shot {
+    pointer-events: none;
+  }
+  .strip::-webkit-scrollbar {
+    display: none;
+  }
+  .shot {
+    flex: none;
+    width: min(78vw, 460px);
+    aspect-ratio: 4 / 3;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    scroll-snap-align: start;
+    border: 1px solid var(--line);
+  }
+  .shot img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.9s var(--ease);
+  }
+  .shot:hover img {
+    transform: scale(1.05);
+  }
+</style>

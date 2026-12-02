@@ -1,0 +1,7 @@
+Fotos da equipe (quadradas ou retrato, de preferência 800x800 ou maior):
+
+  gilmar.jpg        -> Gilmar Schmidt
+  joao-caetano.jpg  -> João Caetano
+  joao-buri.jpg     -> João Buri
+
+Pode ser .jpg, .jpeg, .png ou .webp. Depois rode o build (npm run build na pasta web).

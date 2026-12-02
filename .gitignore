@@ -361,3 +361,13 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+# Novo site
+web/node_modules/
+web/.astro/
+web/dist/
+server/wwwroot/
+server/bin/
+server/obj/
+# chave do YouTube e outras configurações locais do servidor
+server/appsettings.Production.json
+server/appsettings.Development.json

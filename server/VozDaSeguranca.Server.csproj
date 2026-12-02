@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>VozDaSeguranca.Server</RootNamespace>
+    <AssemblyName>VozDaSeguranca.Server</AssemblyName>
+    <!-- IIS: hospedagem dentro do processo do IIS (mais rápido) -->
+    <AspNetCoreHostingModel>InProcess</AspNetCoreHostingModel>
+  </PropertyGroup>
+
+</Project>
