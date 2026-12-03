@@ -94,7 +94,7 @@ const heroVideo = existsSync(join(process.cwd(), 'public/media/hero.mp4')) ? '/m
 </section>
 
 <dialog class="video-modal" data-video-modal>
-  <button class="vm-close" type="button" data-video-close aria-label="Fechar">
+  <button class="vm-close" type="button" data-video-close aria-label={d.nav.close}>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M6 6l12 12M18 6 6 18"></path></svg>
   </button>
   <div class="vm-frame" data-video-frame></div>
@@ -360,6 +360,10 @@ const heroVideo = existsSync(join(process.cwd(), 'public/media/hero.mp4')) ? '/m
       justify-content: center;
       padding-bottom: 40px;
     }
+    /* o título respeita também a altura: em notebooks o texto e os botões ficavam fora da tela */
+    .hero-title {
+      font-size: clamp(3.4rem, min(15.5vw, 17svh), 9.6rem);
+    }
     .hero-lead {
       max-width: 46ch;
     }
@@ -380,9 +384,108 @@ const heroVideo = existsSync(join(process.cwd(), 'public/media/hero.mp4')) ? '/m
     }
   }
 
+  /* telas baixas: os destaques entram no fluxo, sem cobrir os botões */
+  @media (min-width: 900px) and (max-height: 820px) {
+    .hero {
+      justify-content: flex-end;
+      padding-bottom: 20px;
+    }
+    .hero-title {
+      font-size: clamp(3rem, 13.5svh, 7rem);
+    }
+    .hero-content {
+      padding-bottom: 0;
+    }
+    .eyebrow {
+      margin-bottom: 10px;
+    }
+    .hero-lead {
+      max-width: 62ch;
+      margin-top: 14px;
+    }
+    .hero-ctas {
+      margin-top: 18px;
+    }
+    .watch {
+      margin-top: 16px;
+    }
+    .hero-chips {
+      position: static;
+      width: 100%;
+      margin-top: 20px;
+    }
+    .scroll-cue {
+      display: none;
+    }
+  }
+
+  /* celulares baixos: os botões aparecem sem precisar rolar */
+  @media (max-width: 899px) and (max-height: 760px) {
+    .hero {
+      padding-top: calc(var(--header-h) + 10px);
+    }
+    .eyebrow {
+      margin-bottom: 10px;
+      font-size: 0.62rem;
+    }
+    .hero-title {
+      font-size: clamp(2.7rem, min(15.5vw, 11svh), 6rem);
+    }
+    .hero-lead {
+      margin-top: 12px;
+      font-size: 0.92rem;
+      line-height: 1.45;
+    }
+    .hero-ctas {
+      gap: 8px;
+      margin-top: 16px;
+    }
+    .hero-ctas .btn {
+      min-height: 48px;
+    }
+    .watch {
+      margin-top: 18px;
+    }
+    .hero-chips {
+      margin-top: 20px;
+    }
+  }
+  @media (max-width: 899px) and (max-height: 600px) {
+    .eyebrow {
+      display: none;
+    }
+  }
+  /* celular deitado */
+  @media (orientation: landscape) and (max-height: 560px) {
+    .eyebrow {
+      display: none;
+    }
+    .hero-title {
+      font-size: clamp(2.2rem, 12svh, 4rem);
+    }
+    .hero-lead {
+      max-width: 70ch;
+      margin-top: 8px;
+      font-size: 0.85rem;
+    }
+    .hero-ctas {
+      margin-top: 12px;
+    }
+    .scroll-cue {
+      display: none;
+    }
+    .hero-chips {
+      position: static;
+    }
+    .hero-content {
+      padding-bottom: 0;
+    }
+  }
+
   /* Modal de vídeo */
   .video-modal {
-    width: min(1100px, 94vw);
+    /* limitado também pela altura: no celular deitado o botão de fechar saía da tela */
+    width: min(1100px, 94vw, (100vh - 140px) * 16 / 9);
     max-width: none;
     padding: 0;
     border: 1px solid var(--line-strong);

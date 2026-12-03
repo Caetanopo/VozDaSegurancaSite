@@ -366,6 +366,9 @@ const links = [
     display: flex;
     flex-direction: column;
     justify-content: space-between;
+    gap: 24px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
     padding: calc(var(--header-h) + 40px) var(--gutter) max(28px, env(safe-area-inset-bottom));
     background:
       radial-gradient(120% 60% at 100% 0%, rgba(11, 93, 165, 0.35), transparent 60%),
@@ -488,8 +491,8 @@ const links = [
       font-size: 1.12rem;
     }
     .brand-text small {
-      font-size: 0.58rem;
-      letter-spacing: 0.12em;
+      font-size: 0.56rem;
+      letter-spacing: 0.04em;
     }
     .brand-logo {
       width: 40px;
@@ -499,6 +502,29 @@ const links = [
   @media (max-width: 299px) {
     .brand-text {
       display: none;
+    }
+  }
+  /* celular deitado: menu em duas colunas para caber sem rolar */
+  @media (max-height: 560px) {
+    .mobile-menu {
+      padding-top: calc(var(--header-h) + 8px);
+      gap: 14px;
+    }
+    .mobile-menu nav {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 28px;
+    }
+    .mobile-menu nav a {
+      padding: 8px 0;
+      font-size: 2rem;
+    }
+    .mm-foot {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
     }
   }
   @media (min-width: 1100px) {

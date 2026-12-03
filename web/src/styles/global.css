@@ -151,6 +151,11 @@ button {
   transform: none;
 }
 
+/* janela de vídeo/foto aberta: a página de trás não rola */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
 /* ----------------------------- Tipografia ----------------------------- */
 .display {
   font-family: var(--font-display);
@@ -336,5 +341,7 @@ button {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    transition-delay: 0s !important;
   }
 }
