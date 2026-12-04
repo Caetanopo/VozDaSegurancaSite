@@ -60,10 +60,11 @@ const rows = [sponsors.slice(0, half), sponsors.slice(half)];
     {
       rows.map((row, r) => (
         <div class={`track ${r ? 'reverse' : ''}`}>
-          {[0, 1].map((copy) =>
+          {/* 4 cópias: a faixa continua cheia mesmo em telas ultrawide/4K */}
+          {[0, 1, 2, 3].map((copy) =>
             row.map((b) => (
-              <a class={`logo${b.bg ? ' is-boxed' : ''}`} style={b.bg ? `--tile:${b.bg}` : undefined} href={b.url} target="_blank" rel="noopener" title={b.name} aria-hidden={copy ? 'true' : undefined} tabindex={copy ? -1 : undefined}>
-                <Image src={b.logo} alt={b.name} width={360} quality={82} loading="lazy" />
+              <a class={`logo${b.bg ? ' is-boxed' : ''}${copy ? ' is-clone' : ''}`} style={b.bg ? `--tile:${b.bg}` : undefined} href={b.url} target="_blank" rel="noopener" title={b.name} aria-hidden={copy ? 'true' : undefined} tabindex={copy ? -1 : undefined}>
+                <Image src={b.logo} alt={b.name} width={360} quality={82} loading="eager" fetchpriority="low" decoding="async" draggable="false" />
               </a>
             )),
           )}
@@ -242,17 +243,23 @@ const rows = [sponsors.slice(0, half), sponsors.slice(half)];
     align-items: center;
     gap: var(--gap);
     width: max-content;
-    animation: slide 60s linear infinite;
+    animation: slide 120s linear infinite;
   }
   .track.reverse {
     animation-direction: reverse;
-    animation-duration: 68s;
+    animation-duration: 136s;
   }
-  .marquee:hover .track,
+  .marquee:focus-within .track,
   :global(.is-offscreen) .track {
     animation-play-state: paused;
   }
-  /* metade da faixa = uma cópia completa + um espaçamento */
+  /* só com mouse: no toque o "hover" fica preso e a faixa não voltava a andar */
+  @media (hover: hover) {
+    .marquee:hover .track {
+      animation-play-state: paused;
+    }
+  }
+  /* metade da faixa = duas cópias completas + um espaçamento */
   @keyframes slide {
     to {
       transform: translateX(calc(-50% - var(--gap) / 2));
@@ -339,12 +346,23 @@ const rows = [sponsors.slice(0, half), sponsors.slice(half)];
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }
   }
+  /* sem animações: uma grade única, centralizada e sem logos repetidos */
   @media (prefers-reduced-motion: reduce) {
-    .track {
+    .marquee {
+      display: flex;
       flex-wrap: wrap;
-      width: auto;
       justify-content: center;
-      animation: none;
+      max-width: var(--maxw);
+      margin-inline: auto;
+      padding-inline: var(--gutter);
+      mask-image: none;
+      -webkit-mask-image: none;
+    }
+    .track {
+      display: contents;
+    }
+    .logo.is-clone {
+      display: none;
     }
   }
 

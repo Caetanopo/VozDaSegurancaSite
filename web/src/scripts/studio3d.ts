@@ -1137,6 +1137,7 @@ export function initStudio(root: HTMLElement) {
   }
 
   // ---------------------------------------------------------------- resize
+  let labelMinY = 0;
   function resize() {
     const w = stage.clientWidth;
     const h = stage.clientHeight;
@@ -1148,10 +1149,13 @@ export function initStudio(root: HTMLElement) {
     camera.fov = portrait ? 54 : aspect > 1.9 ? 46 : 40;
     // No celular o cartão de texto ocupa a parte de baixo: sobe o enquadramento
     // No desktop o cartão fica à esquerda: empurra a cena para a direita
-    if (portrait) camera.setViewOffset(w, h, 0, h * 0.17, w, h);
-    else if (w >= 900) camera.setViewOffset(w, h, -w * 0.13, 0, w, h);
+    if (portrait) camera.setViewOffset(w, h, 0, h * 0.09, w, h);
+    else if (w >= 900 || h <= 560) camera.setViewOffset(w, h, -w * 0.13, 0, w, h);
     else camera.clearViewOffset();
     camera.updateProjectionMatrix();
+    // rótulos não sobem por cima do título/trilha
+    const rail = root.querySelector('[data-studio-rail]');
+    labelMinY = rail ? rail.getBoundingClientRect().bottom - stage.getBoundingClientRect().top + 8 : 0;
     applySize();
     if (wasPortrait !== portrait || !posCurve) buildCurves();
   }
@@ -1390,14 +1394,29 @@ export function initStudio(root: HTMLElement) {
     if (state.labels > 0.01) {
       const w = stage.clientWidth;
       const h = stage.clientHeight;
-      labelEls.forEach((el) => {
+      const placed = labelEls.flatMap((el) => {
         const a = labelAnchors[el.dataset.label!];
-        if (!a) return;
+        if (!a) return [];
         tmpV.copy(a).project(camera);
-        const x = (tmpV.x * 0.5 + 0.5) * w;
-        const y = (-tmpV.y * 0.5 + 0.5) * h;
-        el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
-        el.style.opacity = String(tmpV.z < 1 ? state.labels : 0);
+        const lw = el.offsetWidth;
+        const lh = el.offsetHeight;
+        // mantém o rótulo inteiro dentro da tela
+        const x = Math.min(Math.max((tmpV.x * 0.5 + 0.5) * w, lw / 2 + 8), w - lw / 2 - 8);
+        const y = Math.max((-tmpV.y * 0.5 + 0.5) * h, labelMinY + lh / 2);
+        return [{ el, x, y, lw, lh, z: tmpV.z }];
+      });
+      // de cima para baixo, empurra quem se sobrepõe
+      placed.sort((p, q) => p.y - q.y);
+      placed.forEach((p, i) => {
+        for (let j = 0; j < i; j++) {
+          const q = placed[j];
+          if (Math.abs(p.x - q.x) < (p.lw + q.lw) / 2 + 4 && Math.abs(p.y - q.y) < (p.lh + q.lh) / 2 + 4) {
+            p.y = q.y + (p.lh + q.lh) / 2 + 4;
+            j = -1; // reconfere contra os anteriores
+          }
+        }
+        p.el.style.transform = `translate(${p.x}px, ${p.y}px) translate(-50%, -50%)`;
+        p.el.style.opacity = String(p.z < 1 ? state.labels : 0);
       });
     } else if (labelEls[0]?.style.opacity !== '0') {
       labelEls.forEach((el) => (el.style.opacity = '0'));

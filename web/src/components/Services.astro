@@ -10,6 +10,7 @@ interface Props {
 const { lang } = Astro.props;
 const s = t(lang).services;
 const droneId = site.youtube.droneVideoId;
+const [prevLabel, nextLabel] = { 'pt-br': ['Anterior', 'Próxima'], es: ['Anterior', 'Siguiente'], en: ['Previous', 'Next'] }[lang];
 
 const icons: Record<string, string> = {
   podcast:
@@ -82,10 +83,10 @@ const fulls = await Promise.all(gallery.map((g) => getImage({ src: g, width: 160
       <div class="gallery-head">
         <h3>{s.galleryTitle}</h3>
         <div class="gallery-nav">
-          <button type="button" class="nav-btn" data-strip-prev aria-label="Anterior">
+          <button type="button" class="nav-btn" data-strip-prev aria-label={prevLabel}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m14.5 6-6 6 6 6" /></svg>
           </button>
-          <button type="button" class="nav-btn" data-strip-next aria-label="Próxima">
+          <button type="button" class="nav-btn" data-strip-next aria-label={nextLabel}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m9.5 6 6 6-6 6" /></svg>
           </button>
         </div>

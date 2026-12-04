@@ -466,7 +466,8 @@ const uploads = 'UU' + site.youtube.channelId.slice(2); // playlist de envios do
     width: 100%;
     padding: 0;
     border: 0;
-    background: #000;
+    /* fundo quando não há capa do vídeo (sem a API do YouTube) */
+    background: radial-gradient(70% 90% at 50% 50%, rgba(11, 93, 165, 0.45), transparent 70%), #05070b;
     cursor: pointer;
     color: #fff;
     text-align: left;

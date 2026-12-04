@@ -32,6 +32,9 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && root.classList.contains('menu-open')) setMenu(false);
 });
 
+// girou o tablet ou alargou a janela com o menu aberto: fecha e destrava a rolagem
+matchMedia('(min-width: 1100px)').addEventListener('change', (e) => e.matches && setMenu(false));
+
 // links internos (#ancora) com rolagem suave
 document.addEventListener('click', (e) => {
   const a = (e.target as Element).closest<HTMLAnchorElement>('a[href^="#"]');
@@ -76,16 +79,22 @@ function setRadioUI(state: 'idle' | 'loading' | 'playing') {
         state === 'playing' ? b.dataset.labelPause! : state === 'loading' ? b.dataset.labelLoading! : b.dataset.labelPlay!;
   });
 }
+function stopRadio() {
+  playing = false;
+  audio.pause();
+  audio.removeAttribute('src'); // libera o stream (não consome dados do ouvinte)
+  audio.load();
+  setRadioUI('idle');
+}
+// pausa vinda de fora (ligação, fone desconectado, tela de bloqueio) ou queda do stream
+audio.addEventListener('pause', () => playing && stopRadio());
+audio.addEventListener('error', () => audio.getAttribute('src') && stopRadio());
+audio.addEventListener('waiting', () => playing && setRadioUI('loading'));
+audio.addEventListener('playing', () => playing && setRadioUI('playing'));
 radioBtns.forEach((b) =>
   b.addEventListener('click', async () => {
-    if (playing) {
-      audio.pause();
-      audio.removeAttribute('src'); // libera o stream (não consome dados do ouvinte)
-      audio.load();
-      playing = false;
-      setRadioUI('idle');
-      return;
-    }
+    // tocando ou ainda conectando: o segundo toque cancela
+    if (playing || audio.getAttribute('src')) return stopRadio();
     setRadioUI('loading');
     audio.src = b.dataset.stream!;
     try {
@@ -93,7 +102,7 @@ radioBtns.forEach((b) =>
       playing = true;
       setRadioUI('playing');
     } catch {
-      setRadioUI('idle');
+      stopRadio();
     }
   }),
 );
@@ -370,7 +379,16 @@ if (waFloat) {
       updateFloat();
     }).observe(studioEl);
   }
-  const updateFloat = () => waFloat.classList.toggle('is-visible', window.scrollY > window.innerHeight * 0.8 && !inStudio);
+  let atEnd = false; // no fim da página o botão cobria o rodapé (que já tem WhatsApp)
+  const footEnd = document.querySelector('.foot-bottom');
+  if (footEnd) {
+    new IntersectionObserver(([e]) => {
+      atEnd = e.isIntersecting;
+      updateFloat();
+    }).observe(footEnd);
+  }
+  const updateFloat = () =>
+    waFloat.classList.toggle('is-visible', window.scrollY > window.innerHeight * 0.8 && !inStudio && !atEnd);
   window.addEventListener('scroll', updateFloat, { passive: true });
   updateFloat();
 }
@@ -429,6 +447,19 @@ document.querySelectorAll<HTMLElement>('[data-drag-scroll]').forEach((strip) => 
       e.stopImmediatePropagation();
     }
   }, true);
+});
+
+// galeria chegando na tela: carrega todas as fotos, para não aparecerem vazias ao arrastar
+document.querySelectorAll<HTMLElement>('[data-drag-scroll]').forEach((strip) => {
+  const io = new IntersectionObserver(
+    ([e]) => {
+      if (!e.isIntersecting) return;
+      strip.querySelectorAll('img').forEach((img) => (img.loading = 'eager'));
+      io.disconnect();
+    },
+    { rootMargin: '400px 0px' },
+  );
+  io.observe(strip);
 });
 
 // ------------------------------------------------------------ animações contínuas param fora da tela

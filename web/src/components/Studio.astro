@@ -94,7 +94,7 @@ const last = s.steps.length - 1;
 </section>
 
 <dialog class="lightbox" data-lightbox-dialog>
-  <button type="button" class="lb-close" data-lightbox-close aria-label="Fechar">
+  <button type="button" class="lb-close" data-lightbox-close aria-label={d.nav.close}>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M6 6l12 12M18 6 6 18"></path></svg>
   </button>
   <img alt="" data-lightbox-img />
@@ -221,7 +221,8 @@ const last = s.steps.length - 1;
   }
   .rail {
     display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    /* colunas do tamanho do texto: nomes longos (Iluminação) não são cortados */
+    grid-template-columns: repeat(6, minmax(0, auto));
     gap: 6px;
     margin: 0;
     padding: 0;
@@ -418,6 +419,16 @@ const last = s.steps.length - 1;
     }
   }
 
+  @media (max-width: 360px) {
+    .rail {
+      gap: 4px;
+    }
+    .rail-label {
+      font-size: 0.53rem;
+      letter-spacing: 0;
+    }
+  }
+
   @media (min-width: 900px) {
     .hud-top {
       flex-direction: row;
@@ -464,6 +475,50 @@ const last = s.steps.length - 1;
     }
   }
 
+  /* celular deitado: cartão estreito à esquerda, sem cobrir o título e a trilha */
+  @media (orientation: landscape) and (max-height: 560px) {
+    .hud {
+      padding-top: calc(var(--header-h) + 2px);
+      padding-bottom: 10px;
+    }
+    .hud-top {
+      flex-direction: column;
+      gap: 2px;
+    }
+    .hud-title {
+      display: none;
+    }
+    .rail {
+      width: 100%;
+      margin-top: 0;
+    }
+    .step {
+      align-items: flex-end;
+      padding-top: 0;
+      padding-bottom: max(10px, env(safe-area-inset-bottom));
+    }
+    .card {
+      max-width: min(360px, 52vw);
+      padding: 12px 14px;
+    }
+    .card-head {
+      margin-bottom: 4px;
+    }
+    .card h3 {
+      font-size: 1.02rem;
+    }
+    .card p {
+      margin-top: 6px;
+      font-size: 0.8rem;
+      line-height: 1.4;
+    }
+    .card-cta {
+      min-height: 42px;
+      margin-top: 8px;
+      font-size: 0.9rem;
+    }
+  }
+
   .lightbox {
     width: min(1400px, 96vw);
     max-width: none;
@@ -485,14 +540,15 @@ const last = s.steps.length - 1;
   }
   .lb-close {
     position: absolute;
-    top: -54px;
-    right: 0;
+    top: 8px;
+    right: 8px;
+    z-index: 1;
     display: grid;
     place-items: center;
     width: 44px;
     height: 44px;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.1);
+    background: rgba(5, 7, 11, 0.75);
     border: 1px solid var(--line-strong);
   }
   .lb-close svg {
